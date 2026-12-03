@@ -66,6 +66,7 @@ After any change: build, run the test, and run the link check if `src/data.js` c
 - `.claude/skills/hig-*`: Apple Human Interface Guidelines skills from HIG Doctor (Raintree Technology, MIT; Apple's reference text in each `references/` folder is © Apple Inc.). Snapshot copied on 11 October 2026 from commit 5e20558.
 - `.claude/apple-design-context.md` tells those skills this is a web PWA for iPhone and Android. Follow it: apply HIG principles through web equivalents, and keep the existing tokens and fonts unless the owner asks for a restyle.
 - For any UI change, check it against the relevant hig-* skill (layout, controls, dialogs, accessibility, dark mode) before reporting it done.
+- `.claude/skills/unslop` (heydamir/unslop, CC BY 4.0) audits screens for AI-generated looks; it shows the audit and waits for the owner before changing anything. `.claude/skills/hallmark` (Nutlope/hallmark, MIT) is for designing new pages such as a landing page or flyers, never for redoing the app unless the owner names it. Its installer, settings hook and AI image script were removed. Sources, commits, credits and what was removed: `.claude/skills/THIRD_PARTY_SKILLS.md`. Where they disagree with this file, this file wins.
 
 ## Backend (Cloudflare Pages Functions + D1, free)
 - Plan and safety rules: `notes/backend-plan.md`. Code: `server/app.js`, `server/auth.js`, tables `server/schema.sql`, entry `functions/api/[[path]].js`.
