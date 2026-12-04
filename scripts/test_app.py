@@ -69,8 +69,11 @@ async def main():
         await pg.locator("#setupSkip").click(); await pg.wait_for_timeout(150)
         check(await pg.evaluate("location.hash") == "#/home" and await pg.get_attribute("#tab-home", "aria-current") == "page" and await pg.locator(".tabbar").is_visible(),
               "Look around opens Home with the tab bar")
-        check(await pg.locator(".tile").count() == 6 and "Class goals" in await pg.inner_text("#view") and "Next up" in await pg.inner_text("#view"),
-              "Home shows six progress tiles and what to do next")
+        check(await pg.locator(".tile").count() == 6 and await pg.locator(".tile.main").count() == 1 and "Next up" in await pg.inner_text("#view"),
+              "Home shows the class goals card, five quiet tiles and what to do next")
+        check(await pg.locator(".btn.primary:visible").count() <= 1 and await pg.locator(".tile.main .ring.big").count() == 1,
+              "Home has at most one filled button and one main progress ring")
+        check(not any(t.strip().endswith(".") for t in await pg.locator(".next .nr-t").all_inner_texts()), "Next up titles have no full stops")
         check(await pg.locator("#backBtn").is_hidden(), "No Back button on a main tab")
         await pg.locator('.tile[data-go="goals"]').click(); await pg.wait_for_timeout(150)
         check(await pg.evaluate("location.hash") == "#/goals" and await pg.inner_text("#screenTitle") == "Class goals", "A Home tile opens its screen")
@@ -157,7 +160,8 @@ async def main():
         await pg.locator('[data-qv="due"]').click(); await pg.wait_for_timeout(100)
         check(await pg.locator('#view ul.rows [data-rev="107"]').count() >= 1, "A surah marked Revise shows under Due")
         await pg.locator('[data-rev="107"]').first.click(); await pg.wait_for_timeout(100)
-        check("Nothing is due" in await pg.inner_text("#view"), "Revised today clears it from Due")
+        # the sample's other surahs were revised on fixed dates, so they turn due as time passes; check only the one revised here
+        check(await pg.locator('#view ul.rows >> nth=-1').locator('[data-rev="107"]').count() == 0, "Revised today clears it from Due")
         await pg.locator('[data-qv="all"]').click(); await pg.wait_for_timeout(150)
         check(await pg.locator('ul.rows li .levels').count() >= 115 and "Juz 1" in await pg.inner_text("#view"), "All 114 surahs and Ayat al-Kursi, grouped by juz")
         await pg.select_option("#qRead", "9"); await pg.locator("#khPlus").click(); await pg.wait_for_timeout(100)

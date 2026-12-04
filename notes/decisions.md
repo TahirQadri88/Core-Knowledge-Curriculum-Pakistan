@@ -179,3 +179,9 @@ All checks were made on 11 October 2026 unless stated.
 - Until setup is done, other screens lead back to Welcome, except More (Family, Backup, About) and a `#join=` invite link. Joining a family, a sync that brings children, or a restore also ends the welcome.
 - Add child on Home keeps the same form (`setupFormHTML`, `bindSetup`).
 
+## Home polish with unslop (4 December 2026)
+- Audit (unslop, light slop, polish mode): six equal tiles each with a ring so nothing led; rings drew a stray dot at 0%; three filled indigo buttons on one screen; "Not now" as a full button; a filled "Behind" pill; headings at 800 and most labels at 700; "GOAL"/"CHAPTER" in tracked capitals; figures without tabular digits; Next up titles ending in a full stop; padding off the 4px grid. Kept on purpose: "Assalamu alaikum" over the child's name, the paper and indigo palette, Bricolage and Source Sans.
+- Direction: steady, warm, exact, like a teacher's register; world of the exercise copy; one moment, this class's goals; signature, the ticked square.
+- Changes (owner approved "all of it"): Class goals is one wide main card (goals ticked as a large figure, a large ring, the international extras for the class, Continue); the other five tiles are quiet figures with no rings, and an empty one says what to do; School books status is coloured text, not a pill. Only Set up family sync stays filled; Install app and Open progress report are outlined; Not now is a text link. The welcome block is no longer a card. Headings 600, labels 600, sentence case tags, tabular figures, 16px tile padding, 12px gaps, 24px between sections. The ring draws no arc at 0%.
+- A pre-existing test failure was fixed: the sample child's surahs carry fixed September revision dates, so after 30 days they all turn due and "Nothing is due" could never show. The test now checks that the revised surah leaves the Due list.
+

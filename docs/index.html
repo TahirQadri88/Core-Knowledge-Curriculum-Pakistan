@@ -64,9 +64,9 @@ body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-siz
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .wrap{max-width:980px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
-h1{font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
-h2{font-size:1.15rem;font-weight:800}
-h3{font-size:1rem;font-weight:800}
+h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+h2{font-size:1.15rem;font-weight:600}
+h3{font-size:1rem;font-weight:600}
 p{margin:0}
 a{color:var(--accent)}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -74,7 +74,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mono{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.02em}
 .muted{color:var(--muted)}
-.label{font-size:.875rem;color:var(--muted);font-weight:700}
+.label{font-size:.875rem;color:var(--muted);font-weight:600}
 .stack{display:grid;gap:14px}
 .stack-s{display:grid;gap:6px}
 /* grid children may shrink below their content width, so zoomed text wraps instead of widening the page */
@@ -284,7 +284,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 .navlist > li + li{border-top:1px solid var(--rule)}
 .navrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;width:100%;min-height:60px;padding:10px 12px 10px 16px;border:0;background:none;color:inherit;text-align:start;text-decoration:none;font:inherit;cursor:pointer}
 .navrow:hover{background:var(--tint)}
-.navrow .nr-t{font-weight:700;font-size:1.02rem}
+.navrow .nr-t{font-weight:600;font-size:1rem}
 .navrow .nr-s{color:var(--muted);font-size:.9rem}
 .navrow .nr-end{display:flex;align-items:center;gap:8px;color:var(--muted)}
 .navrow .nr-end svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -292,7 +292,8 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 .navrow .meter{grid-column:1 / -1;height:6px;background:var(--rule);border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--control-line)}
 .navrow .meter i{display:block;height:100%;background:var(--accent)}
 /* dashboard */
-.hero{display:grid;gap:6px}
+.hero{display:grid;gap:4px;padding-block:8px 4px}
+.hero .actions{margin-top:8px}
 .first-run .tabbar,.first-run #studentSel,.first-run #syncChip,.first-run #moreBtn{display:none !important}
 .welcome .intro{display:grid;gap:8px}
 .welcome .intro .hi{color:var(--muted);font-weight:700;font-size:.9rem}
@@ -304,22 +305,40 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 .feat b{display:block}
 .feat span{color:var(--muted)}
 .feat b{color:var(--ink)}
-.hero .hi{color:var(--muted);font-weight:700;font-size:.9rem}
+.hero .hi{color:var(--muted);font-weight:600;font-size:.9rem}
 .hero h2{font-size:1.6rem}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(10rem,100%),1fr));gap:10px}
-.tile{text-decoration:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;text-align:start;font:inherit;cursor:pointer;min-height:var(--tap)}
-.tile:hover{border-color:var(--accent)}
-.tile .tl{font-weight:700;color:var(--muted);font-size:.85rem;grid-column:1 / -1}
-.tile .tv{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-height:1.1}
-.tile .ts{grid-column:1 / -1;color:var(--muted);font-size:.85rem}
+.home{gap:24px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(10rem,100%),1fr));gap:12px}
+.tile{text-decoration:none;color:inherit;display:grid;align-content:start;gap:4px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-height:var(--tap)}
+.tile:hover{border-color:var(--control-line)}
+.tiles > .tile:last-child:nth-child(odd){grid-column:1 / -1}
+.tile .tl{font-weight:600;color:var(--muted);font-size:.875rem}
+.tile .tv{font-family:var(--f-display);font-weight:600;font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .ts{color:var(--muted);font-size:.875rem}
+.tile .status{font-size:.875rem;font-weight:600;color:var(--muted)}
+.tile .status.good{color:var(--good)} .tile .status.warn{color:var(--warn)} .tile .status.bad{color:var(--bad)}
+.tile.main{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:20px;border-color:var(--control-line)}
+.tile.main .tl{grid-column:1 / -1;color:var(--ink)}
+.tile.main .mainfig{display:grid;gap:4px}
+.tile.main .tv{font-size:2.5rem;color:var(--accent)}
+.tile.main .tv small{font-size:1.25rem;color:var(--muted);font-weight:600}
+.tile.main .ts{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:.95rem}
+.tile.main .ts.xs{color:var(--muted);font-size:.875rem;padding-inline-start:28px}
+.tile.main .more{grid-column:1 / -1;display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;font-size:.95rem}
+.tile.main .more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+[dir="rtl"] .tile.main .more svg{transform:scaleX(-1)}
+.sig{width:20px;height:20px;flex:none}
+.sig rect{fill:var(--accent)} .sig path{fill:none;stroke:var(--accent-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ring{width:52px;height:52px}
+.ring.big{width:96px;height:96px}
+.ring .rp{font-family:var(--f-body);font-size:.6rem;font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
 .ring circle{fill:none;stroke-width:6}
 .ring .rt{stroke:var(--rule)}
 .ring .rv{stroke:var(--accent);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
 .ring .rs{stroke:var(--warn-fill)}
 .next{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .next .navrow{padding-inline-start:12px;min-height:52px}
-.next .tag2{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.next .tag2{font-size:.85rem;font-weight:600;color:var(--muted)}
 /* progress report: an A4 sheet, light on paper even in dark mode */
 .report{--paper:#F4F4F1; --surface:#FFFFFF; --ink:#121417; --muted:#565D66; --line:#E3E3DE; --rule:#ECECE8; --control-line:#868D96; --accent:#4338CA; --accent-ink:#FFFFFF; --warn:#8A5300; --warn-fill:#F4A100; --on-warn:#121417; --tint:#F0F0EC;
   color-scheme:light;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px -18px rgba(0,0,0,.6);padding:clamp(16px,5vw,40px);max-width:820px;width:100%;margin:0 auto;display:grid;gap:18px}
@@ -1648,8 +1667,8 @@ document.addEventListener("click", e => {
 const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const navRow = (go, title, sub, end = "", pct = null) => `<li><a class="navrow" href="#/${go}" data-go="${go}"><span><span class="nr-t" dir="auto">${title}</span>${sub ? `<br><span class="nr-s">${sub}</span>` : ""}</span>
   <span class="nr-end">${end}${chev}</span>${pct === null ? "" : `<span class="meter" aria-hidden="true"><i style="width:${P(pct)}"></i></span>`}</a></li>`;
-const ring = (pct, label) => { const c = 2 * Math.PI * 22;
-  return `<svg class="ring" viewBox="0 0 52 52" role="img" aria-label="${label}"><circle class="rt" cx="26" cy="26" r="22"/><circle class="rv" cx="26" cy="26" r="22" stroke-dasharray="${(c * Math.min(1, pct)).toFixed(1)} ${c.toFixed(1)}"/></svg>`; };
+const ring = (pct, label, big) => { const c = 2 * Math.PI * 22, a = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+  return `<svg class="ring${big ? " big" : ""}" viewBox="0 0 52 52" ${a}><circle class="rt" cx="26" cy="26" r="22"/>${pct > 0 ? `<circle class="rv" cx="26" cy="26" r="22" stroke-dasharray="${(c * Math.min(1, pct)).toFixed(1)} ${c.toFixed(1)}"/>` : ""}${big ? `<text x="26" y="26" class="rp">${P(pct)}</text>` : ""}</svg>`; };
 const SCREENS = {
   home: [() => "Ilm Track", () => renderHome()],
   welcome: [() => "Welcome", () => renderWelcome()],
@@ -1692,7 +1711,9 @@ function homeStats(st) {
 }
 function renderHome() {
   const st = cur(), h = homeStats(st), name = esc(st.name);
-  const tile = (go, label, value, sub, pct, aria) => `<a class="tile" href="#/${go}" data-go="${go}"><span class="tl">${label}</span><span class="tv">${value}</span>${pct === null ? "" : ring(pct, aria)}<span class="ts">${sub}</span></a>`;
+  // Unslop pass (Dec 2026): one main card (this class's goals) carries the colour; the other tiles are quiet figures
+  const tile = (go, label, value, sub, extra = "") => `<a class="tile" href="#/${go}" data-go="${go}"><span class="tl">${label}</span>${value === null ? "" : `<span class="tv">${value}</span>`}<span class="ts">${sub}</span>${extra}</a>`;
+  const xIds = Object.keys(INTL[st.grade] || {}).flatMap(k => intlRows(st.grade, k).map(r => r.id)), x = countList(st, xIds);
   // next steps: the first unticked goals, the next chapter of the first books with chapters left, surahs due
   const next = [];
   for (const [k] of Object.entries(NCP[st.grade] || {})) { const ids = goalIds(st.grade, k), n = ids.findIndex(id => st.status[id]?.st !== "done");
@@ -1700,29 +1721,34 @@ function renderHome() {
   for (const b of st.books.filter(b => b.cls === st.grade)) { const c = b.ch.find(c => st.status[c.id]?.st !== "done");
     if (c && next.filter(x => x.kind === "Chapter").length < 2) next.push({ kind: "Chapter", t: c.t, s: b.title, go: "books/" + b.id }); }
   QKEYS.filter(k => qDue(st.quran.h[k])).slice(0, 2).forEach(k => next.push({ kind: "Revise", t: qName(k), s: "Qur’an revision", go: "deen/quran" }));
-  $("#view").innerHTML = `<div class="stack">
-    <section class="panel hero"><span class="hi">Assalamu alaikum</span><h2 dir="auto">${name}</h2>
+  const tick = '<svg class="sig" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M7 12.5l3.5 3.5 6.5-7.5"/></svg>';
+  const status = h.b.total ? `<span class="status ${h.pace.cls}">${h.pace.txt}</span>` : "";
+  $("#view").innerHTML = `<div class="stack home">
+    <section class="hero"><span class="hi">Assalamu alaikum</span><h2 dir="auto">${name}</h2>
       <p class="muted">${GRADE_NAMES[st.grade]}${st.age ? ` · age ${st.age}` : ""} · ${esc(st.track || "")}${st.example ? ' <span class="example-flag">Sample</span>' : ""}</p>
       <div class="actions"><a class="btn small" href="#/more/child" data-go="more/child">Edit details</a><button class="btn small" id="addStudent" data-addchild>Add child</button>
-        <button class="btn small primary" data-install hidden>Install app</button></div></section>
+        <button class="btn small" data-install hidden>Install app</button></div></section>
     ${net.ok && !inFamily() && !state.ui.famLater ? `<section class="panel famcard" aria-labelledby="famCardT"><h2 id="famCardT">${net.me?.user ? "Finish family sync" : "Family sync"}</h2>
       <p style="max-width:65ch">Parents and children see the same progress on every phone: ticks, Qur’an and routine. Free, and the app still works without internet.</p>
       <div class="actions"><a class="btn primary" href="#/more/family" data-go="more/family">${net.me?.user ? "Choose or start a family" : "Set up family sync"}</a>
-        <a class="btn" href="#/more/family" data-go="more/family" data-joinfocus>I have a family code</a><button class="btn" id="famLater">Not now</button></div></section>` : ""}
+        <a class="btn" href="#/more/family" data-go="more/family" data-joinfocus>I have a family code</a><button class="linkbtn" id="famLater">Not now</button></div></section>` : ""}
+    <a class="tile main" href="#/goals" data-go="goals" aria-label="Class goals for ${GRADE_NAMES[st.grade]}: ${h.g.done} of ${h.g.all} Pakistan goals and ${x.done} of ${x.all} international extras ticked">
+      <span class="tl">Class goals · ${GRADE_NAMES[st.grade]}</span>
+      <span class="mainfig"><span class="tv">${h.g.done}<small> of ${h.g.all}</small></span><span class="ts">${tick}Pakistan’s goals ticked</span>
+        ${x.all ? `<span class="ts xs">${x.done} of ${x.all} international extras</span>` : ""}</span>
+      ${ring(h.g.pct, "", true)}<span class="more">Continue ${chev}</span></a>
     <div class="tiles">
-      ${tile("goals", "Class goals", P(h.g.pct), `${h.g.done} of ${h.g.all} ticked`, h.g.pct, `Class goals ${P(h.g.pct)}`)}
-      ${tile("books", "School books", h.b.all ? P(h.b.pct) : "–", h.b.all ? `${h.b.done} of ${h.b.total} chapters · <span class="pill ${h.pace.cls}">${h.pace.txt}</span>` : "Add the school’s books", h.b.all ? h.b.pct : 0, `School books ${P(h.b.pct)}`)}
-      ${tile("deen/quran", "Qur’an", String(h.q), `surahs memorised${h.due ? ` · ${h.due} due for revision` : ""}`, null)}
-      ${tile("deen/char", "Character", `${h.ch.habits}/${h.ch.n}`, "habits formed", h.ch.score, `Character ${P(h.ch.score)}`)}
-      ${tile("deen/routine", "Routine", st.routine.items.length ? `${h.rToday}/${st.routine.items.length}` : "–", st.routine.items.length ? `today · ${h.fullDays} full day${h.fullDays === 1 ? "" : "s"} this week` : "Set up a daily routine", st.routine.items.length ? h.rToday / st.routine.items.length : 0, "Routine today")}
-      ${tile("track", "Extra reading", String(h.ck.done), "Core Knowledge units read · optional", null)}
+      ${tile("books", "School books", h.b.all ? P(h.b.pct) : null, h.b.all ? `${h.b.done} of ${h.b.total} chapters` : "Add the school’s books", status)}
+      ${tile("deen/quran", "Qur’an", String(h.q), `surahs memorised${h.due ? `, ${h.due} due for revision` : ""}`)}
+      ${tile("deen/char", "Character", `${h.ch.habits}/${h.ch.n}`, "habits formed")}
+      ${tile("deen/routine", "Routine", st.routine.items.length ? `${h.rToday}/${st.routine.items.length}` : null, st.routine.items.length ? `done today, ${h.fullDays} full day${h.fullDays === 1 ? "" : "s"} this week` : "Set up a daily routine")}
+      ${tile("track", "Extra reading", String(h.ck.done), "Core Knowledge units read, optional")}
     </div>
-    ${next.length ? `<section class="stack-s"><h2>Next up</h2><ul class="navlist next">${next.map(n => navRow(n.go, esc(n.t), `<span class="tag2">${n.kind}</span> · ${esc(n.s)}`)).join("")}</ul></section>` : ""}
+    ${next.length ? `<section class="stack-s"><h2>Next up</h2><ul class="navlist next">${next.map(n => navRow(n.go, esc(n.t.replace(/\.\s*$/, "")), `<span class="tag2">${n.kind}</span> · ${esc(n.s)}`)).join("")}</ul></section>` : ""}
     <section class="panel"><h2>Progress report</h2><p style="max-width:65ch">A printable report of ${name}’s progress: class goals, school books, Qur’an, character and routine. Print it or save it as a PDF to share with family or school.</p>
-      <div class="actions"><a class="btn primary" href="#/report" data-go="report">Open progress report</a></div></section>
+      <div class="actions"><a class="btn" href="#/report" data-go="report">Open progress report</a></div></section>
   </div>`;
 }
-
 document.addEventListener("click", e => {
   if (e.target.closest("[data-joinfocus]")) wantJoin = true;
   if (e.target.closest("#famLater")) { state.ui.famLater = true; save(); render(); toast("Family sync is always under Family at the top of the screen"); }
