@@ -253,6 +253,10 @@ details[open] > summary.linkbtn::before{transform:rotate(45deg)}
 .credit{font-size:.9rem;color:var(--muted);max-width:70ch}
 footer{font-size:.85rem;color:var(--muted);max-width:70ch}
 @media (prefers-reduced-motion:no-preference){.bar>i,.grade .meter i,.mini i{transition:width .3s ease}}
+.btn.busy,.btn.busy:hover{cursor:progress}
+.btn.busy::before{content:"";flex:none;width:1em;height:1em;box-sizing:border-box;border-radius:50%;border:2px solid currentColor;border-inline-end-color:transparent}
+@media (prefers-reduced-motion:no-preference){.btn.busy::before{animation:turn .8s linear infinite}}
+@keyframes turn{to{transform:rotate(360deg)}}
 
 /* ---------- app frame: top bar, screens, bottom tab bar ---------- */
 body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
@@ -1578,11 +1582,16 @@ const WICON = {
 function renderWelcome() {
   const f = (ic, t, d) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${WICON[ic]}</svg><span><b>${t}</b>${d}</span></li>`;
   $("#view").innerHTML = `<div class="stack welcome">
-    <section class="panel intro">
+    <section class="intro">
       <span class="hi">Assalamu alaikum</span>
       <h2>Ilm Track</h2>
       <p class="sub">Core Knowledge Tracker for Pakistani Students</p>
       <p style="max-width:60ch">Follow your child’s learning, deen and character in one place, from KG to Class 8. A few minutes a week is enough.</p>
+    </section>
+    <section class="panel" aria-labelledby="setupTitle"><h2 id="setupTitle">Set up your child</h2>
+      <p class="hint">Two questions. You can change them later and add more children.</p>
+      ${setupFormHTML("welcome")}</section>
+    <section class="panel" aria-labelledby="featT"><h2 id="featT">What you can track</h2>
       <ul class="feat">
         ${f("goals", "Class goals", "What Pakistan’s National Curriculum expects this year, in plain words, with international extras.")}
         ${f("books", "School books", "Every chapter of every book. Many Oxford Pakistan books come ready.")}
@@ -1592,9 +1601,6 @@ function renderWelcome() {
       </ul>
       <p class="hint">Free. No ads. Works without internet.${net.ok ? " Mother and father can share progress on their phones." : ""}</p>
     </section>
-    <section class="panel" aria-labelledby="setupTitle"><h2 id="setupTitle">Set up your child</h2>
-      <p class="hint">Two questions. You can change them later and add more children.</p>
-      ${setupFormHTML("welcome")}</section>
     <section class="panel"><h2>Other ways to start</h2>
       <ul class="navlist">
         ${net.ok ? navRow("more/family", "Join my family", "Already set up on another parent’s phone? Sign in, or use a family code.") : ""}
@@ -2439,8 +2445,10 @@ function renderBackup() {
   $("#refetch")?.addEventListener("click", async () => {
     if (!navigator.onLine) return toast("You are offline. Try again when connected.");
     if (!armedRe) { armedRe = true; $("#refetch").textContent = "Tap again to download"; return; }
+    const btn = $("#refetch"); if (btn.getAttribute("aria-busy") === "true") return;
+    btn.setAttribute("aria-busy", "true"); btn.disabled = true; btn.classList.add("busy"); btn.textContent = "Downloading";
     await syncNow();
-    if (net.err) return toast(net.err);
+    if (net.err) { renderBackup(); return toast(net.err); }
     const before = state.students, was = state.active;
     state.students = [newStudent("Child 1", null, cur().grade, true)]; state.active = state.students[0].id;
     sync = { family: sync.family, role: sync.role, cursor: 0, snap: { docs: {}, marks: {} }, fresh: true, ask: false };
@@ -2458,6 +2466,16 @@ function renderBackup() {
     state.active = state.students[0].id; viewGrade = bookClass = goalClass = null; save(); fillStudent(); renderBackup(); toast("Child removed", () => putBack(before, was));
   }));
 }
+
+/* Waiting on the network: the button shows a turning ring and cannot be tapped again until the answer comes,
+   so a slow connection never runs an action twice (two taps on Create family would make two families). */
+async function busy(btn, fn) {
+  if (!btn || btn.getAttribute("aria-busy") === "true") return;
+  btn.setAttribute("aria-busy", "true"); btn.disabled = true; btn.classList.add("busy");
+  try { return await fn(); }
+  finally { if (btn.isConnected) { btn.removeAttribute("aria-busy"); btn.disabled = false; btn.classList.remove("busy"); } }
+}
+const formBtn = e => e.submitter || e.target.querySelector("button");
 
 /* ---------- Family sync (only where the /api server exists: ilmtrack.pages.dev). See notes/backend-plan.md ----------
    This phone's localStorage stays the main copy. Changes are found by comparing each child with a snapshot of what
@@ -2645,32 +2663,33 @@ function renderFamily() {
   const done = (msg) => { renderFamily(); chip(); if (msg) toast(msg); };
   const fail = e => toast(e.message || "Something went wrong");
   if ($("#gsi") && net.google) loadGsi(() => { const el = $("#gsi"); if (!el) return;
-    google.accounts.id.initialize({ client_id: net.google, callback: r => api("auth/google", { credential: r.credential }).then(signedIn).catch(fail) });
+    google.accounts.id.initialize({ client_id: net.google, callback: r => { const g = $("#gsi"); g?.insertAdjacentHTML("afterend", '<p class="hint busy-line" role="status" id="gsiWait">Signing in…</p>');
+      api("auth/google", { credential: r.credential }).then(signedIn).catch(e => { $("#gsiWait")?.remove(); fail(e); }); } });
     google.accounts.id.renderButton(el, { type: "standard", theme: matchMedia("(prefers-color-scheme: dark)").matches ? "filled_black" : "outline", size: "large", text: "signin_with", shape: "pill" }); });
   $("#joinForm")?.addEventListener("submit", e => { e.preventDefault(); const code = $("#joinCode").value.trim(); if (!code) return $("#joinCode").focus();
-    api("join", { code, name: (state.students.find(s => !s.sample && !s.example)?.name || "Child") + "’s phone" })
-      .then(res => { pendingCode = ""; net.me = res; attach(res.family); done("Joined the family"); }).catch(fail); });
-  $("#famForm")?.addEventListener("submit", e => { e.preventDefault(); api("family", { name: $("#famName").value }).then(res => { net.me = res; attach(res.family); done("Family created"); }).catch(fail); });
+    busy(formBtn(e), () => api("join", { code, name: (state.students.find(s => !s.sample && !s.example)?.name || "Child") + "’s phone" })
+      .then(res => { pendingCode = ""; net.me = res; attach(res.family); done("Joined the family"); }).catch(fail)); });
+  $("#famForm")?.addEventListener("submit", e => { e.preventDefault(); busy(formBtn(e), () => api("family", { name: $("#famName").value }).then(res => { net.me = res; attach(res.family); done("Family created"); }).catch(fail)); });
   document.querySelectorAll("[data-pickfam]").forEach(b => b.addEventListener("click", () => { attach(b.dataset.pickfam); done(); }));
-  $("#syncBtn")?.addEventListener("click", () => syncNow().then(() => renderFamily()));
+  $("#syncBtn")?.addEventListener("click", e => busy(e.currentTarget, () => syncNow()).then(() => renderFamily()));
   $("#askYes")?.addEventListener("click", () => { sync.ask = false; saveSync(); syncNow(); done("Adding to the family"); });
   $("#askNo")?.addEventListener("click", () => { state.students.forEach(s => { if (!sync.snap?.docs?.[s.id]) s.nosync = true; }); sync.ask = false; saveSync(); localSave(); done("Kept on this phone only"); });
-  document.querySelectorAll("[data-invite]").forEach(b => b.addEventListener("click", () => api("invite", { family: sync.family, role: b.dataset.invite })
-    .then(r => { invite = r; renderFamily(); $("#inviteCode")?.focus?.(); announce("Code " + r.code.split("").join(" ")); }).catch(fail)));
+  document.querySelectorAll("[data-invite]").forEach(b => b.addEventListener("click", () => busy(b, () => api("invite", { family: sync.family, role: b.dataset.invite })
+    .then(r => { invite = r; renderFamily(); $("#inviteCode")?.focus?.(); announce("Code " + r.code.split("").join(" ")); }).catch(fail))));
   $("#shareInvite")?.addEventListener("click", () => { const link = `${location.origin}/#join=${invite.code}`, text = `Join our family on Ilm Track: ${link} (code ${invite.code})`;
     if (navigator.share) navigator.share({ title: "Ilm Track", text }).catch(() => {}); else navigator.clipboard?.writeText(text).then(() => toast("Link copied"), () => toast("Copy the link above")); });
-  $("#cancelInv")?.addEventListener("click", () => api("invites/cancel", { family: sync.family }).then(() => { invite = null; done("Unused codes cancelled"); }).catch(fail));
+  $("#cancelInv")?.addEventListener("click", e => busy(e.currentTarget, () => api("invites/cancel", { family: sync.family }).then(() => { invite = null; done("Unused codes cancelled"); }).catch(fail)));
   if ($("#memberList")) api("members", { family: sync.family }).then(r => { const ul = $("#memberList"); if (!ul) return;
     ul.innerHTML = r.members.map(m => `<li>${esc(m.name)} <span class="muted">· ${m.role === "parent" ? "parent" : "child’s phone"}${m.owner ? ", started the family" : ""}${m.you ? ", this phone" : ""}</span>
       ${!m.owner && !m.you ? `<button class="btn small danger" data-rm="${m.id}" aria-label="Remove ${esc(m.name)}">Remove</button>` : ""}</li>`).join("");
-    ul.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => api("members/remove", { family: sync.family, user: b.dataset.rm }).then(() => done("Removed")).catch(fail))); }).catch(() => {});
+    ul.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => busy(b, () => api("members/remove", { family: sync.family, user: b.dataset.rm }).then(() => done("Removed")).catch(fail)))); }).catch(() => {});
   const leaveLocal = msg => { sync = {}; saveSync(); invite = null; done(msg); };
-  $("#leaveFam")?.addEventListener("click", () => api("members/remove", { family: sync.family, user: net.me.user.id }).then(() => api("me")).then(r => { net.me = r; leaveLocal("Left the family. Everything stays on this phone."); }).catch(fail));
+  $("#leaveFam")?.addEventListener("click", e => busy(e.currentTarget, () => api("members/remove", { family: sync.family, user: net.me.user.id }).then(() => api("me")).then(r => { net.me = r; leaveLocal("Left the family. Everything stays on this phone."); }).catch(fail)));
   let armed = false;
   $("#delFam")?.addEventListener("click", () => { if (!armed) { armed = true; $("#famMsg").textContent = "Tap Delete again to remove the family and all its progress from the server, for every phone. This phone keeps its copy."; return; }
-    api("family/delete", { family: sync.family }).then(() => api("me")).then(r => { net.me = r; leaveLocal("Family deleted from the server"); }).catch(fail); });
-  $("#signOut")?.addEventListener("click", () => api("auth/logout", {}).catch(() => {}).then(() => { try { window.google?.accounts?.id?.disableAutoSelect(); } catch (e) {}
-    net.me = { user: null, families: [] }; leaveLocal("Signed out. Everything stays on this phone."); }));
+    busy($("#delFam"), () => api("family/delete", { family: sync.family }).then(() => api("me")).then(r => { net.me = r; leaveLocal("Family deleted from the server"); }).catch(fail)); });
+  $("#signOut")?.addEventListener("click", e => busy(e.currentTarget, () => api("auth/logout", {}).catch(() => {}).then(() => { try { window.google?.accounts?.id?.disableAutoSelect(); } catch (e) {}
+    net.me = { user: null, families: [] }; leaveLocal("Signed out. Everything stays on this phone."); })));
 }
 
 addEventListener("online", () => syncNow());

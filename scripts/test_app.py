@@ -59,6 +59,8 @@ async def main():
         wt = await pg.inner_text("#view")
         check(all(w in wt for w in ["Core Knowledge Tracker for Pakistani Students", "Class goals", "School books", "Qur’an and character", "Set up your child"])
               and await pg.locator("#setupForm").is_visible(), "Welcome explains the app, then asks the two setup questions")
+        check(await pg.evaluate("document.querySelector('#setupForm .btn.primary').getBoundingClientRect().bottom <= innerHeight"),
+              "On a phone, the setup questions and Start fit on Welcome's first screen")
         check("Developed by Abul Laith Muhammad Tahir Qadri" in await pg.inner_text("#appFooter") and await pg.locator("#appFooter").is_visible(), "Welcome shows the developer credit")
         await pg.locator('[data-go="more/backup"]').click(); await pg.wait_for_timeout(150)
         check(await pg.evaluate("location.hash") == "#/more/backup" and await pg.locator("#backBtn").is_visible(), "Restore a backup opens from Welcome")
